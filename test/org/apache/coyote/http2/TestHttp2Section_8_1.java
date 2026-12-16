@@ -531,4 +531,31 @@ public class TestHttp2Section_8_1 extends Http2TestBase {
 
         doInvalidPseudoHeaderTest(headers, "0-Goaway-[3]-[1]-");
     }
+
+
+    @Test
+    public void testAuthorityHeaderMissing() throws Exception {
+        http2Connect();
+
+        // Neither an :authority pseudo header nor a host header
+        List<Header> headers = new ArrayList<>(3);
+        headers.add(new Header(":method", "GET"));
+        headers.add(new Header(":scheme", "http"));
+        headers.add(new Header(":path", "/simple"));
+
+        doInvalidPseudoHeaderTest(headers, "0-Goaway-[3]-[1]-");
+    }
+
+
+    @Test
+    public void testConnectAuthorityHeaderMissing() throws Exception {
+        http2Connect();
+
+        // A CONNECT request must also provide an authority
+        List<Header> headers = new ArrayList<>(2);
+        headers.add(new Header(":method", "CONNECT"));
+        headers.add(new Header(":scheme", "http"));
+
+        doInvalidPseudoHeaderTest(headers, "0-Goaway-[3]-[1]-");
+    }
 }
